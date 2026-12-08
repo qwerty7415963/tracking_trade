@@ -55,7 +55,9 @@ jobs:
           echo "previous=$PREV_SHA" > /tmp/deploy-prev-sha
           git fetch origin && git checkout main && git pull --ff-only
           docker compose -p deploy -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml build --build-arg GIT_SHA="${{ github.sha }}" api
-          docker compose -p deploy -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml run --rm api npx prisma migrate deploy
+          # -T + </dev/null: otherwise `compose run` swallows the rest of this
+          # heredoc script on stdin and the deploy exits after migrating.
+          docker compose -p deploy -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml run --rm -T --no-deps api npx prisma migrate deploy < /dev/null
           docker rm -f deploy-api-1 2>/dev/null || true
           docker compose -p deploy -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml rm -sf api
           docker compose -p deploy -f deploy/docker-compose.yml -f deploy/docker-compose.prod.yml up -d --no-deps api
