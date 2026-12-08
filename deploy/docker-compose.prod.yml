@@ -23,6 +23,7 @@ services:
       context: ..
       dockerfile: apps/api/Dockerfile
     image: tracking-trade-api:local
+    init: true
     env_file:
       - ../.env
     environment:
@@ -42,7 +43,7 @@ services:
       # Read-only service-account JSON for the daily Google Sheet report.
       - ../secrets:/opt/tracking_trade/secrets:ro
     ports:
-      - "3000:3000"
+      - "3001:3000"
     depends_on:
       postgres:
         condition: service_healthy

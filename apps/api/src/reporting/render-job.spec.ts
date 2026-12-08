@@ -1,5 +1,5 @@
 import { DEFAULT_CARD_KIND } from "@tracking-auto/card-renderer";
-import { processRenderJob, RenderRunnerDeps } from "./render-job";
+import { isUpdateCardStatus, processRenderJob, RenderRunnerDeps } from "./render-job";
 
 function setup(overrides: Partial<RenderRunnerDeps> = {}) {
   const deps = {
@@ -22,6 +22,12 @@ function setup(overrides: Partial<RenderRunnerDeps> = {}) {
 }
 
 describe("processRenderJob", () => {
+  it("keeps limit placement cards out of the update/dialog hold path", () => {
+    expect(isUpdateCardStatus("limit")).toBe(false);
+    expect(isUpdateCardStatus("filled")).toBe(false);
+    expect(isUpdateCardStatus("tp")).toBe(true);
+  });
+
   it("fetches the live mark, renders the card and enqueues the send", async () => {
     const deps = setup();
     const result = await processRenderJob(
@@ -194,6 +200,26 @@ describe("processRenderJob", () => {
       { id: "snap" },
       expect.any(Date),
       "position-stats",
+    );
+  });
+
+  it("forwards showAllEntries to the send job", async () => {
+    const deps = setup();
+    await processRenderJob(
+      deps,
+      {
+        virtualPositionId: "pos1",
+        publicationId: "pub-all",
+        status: "filled",
+        markPrice: 2500,
+        showAllEntries: true,
+      },
+      "job-all",
+    );
+    expect(deps.sendQueue.add).toHaveBeenCalledWith(
+      "send-photo",
+      expect.objectContaining({ publicationId: "pub-all", showAllEntries: true }),
+      expect.any(Object),
     );
   });
 

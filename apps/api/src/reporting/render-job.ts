@@ -26,9 +26,9 @@ export function createCardRenderer(): FloatingPnLCardRenderer {
   return new FloatingPnLCardRenderer(() => chromium.launch());
 }
 
-/** TP/SL/close cards update an existing position; `filled`/undefined is the open card. */
+/** TP/SL/close cards update an existing position; `filled`/`limit` are roots. */
 export function isUpdateCardStatus(status: RenderJobData["status"]): boolean {
-  return status !== undefined && status !== "filled";
+  return status !== undefined && status !== "filled" && status !== "limit";
 }
 
 /** Render one `card-render` job; shared by the API consumer and tests. */
@@ -82,9 +82,10 @@ export async function processRenderJob(
           markPrice,
           ...(data.tpIndex !== undefined ? { tpIndex: data.tpIndex } : {}),
           destinationChatId: data.destinationChatId ?? "",
-          replyToMessageId: data.replyToMessageId,
-          artifactPath,
-          actor: data.actor ?? "worker",
+        replyToMessageId: data.replyToMessageId,
+        artifactPath,
+        actor: data.actor ?? "worker",
+        ...(data.showAllEntries ? { showAllEntries: true } : {}),
         },
         {
           jobId: `${SEND_JOB_ID_PREFIX}${data.publicationId}`,
