@@ -14,6 +14,7 @@ import {
   parseSignal,
   takeProfitSpecsFromPayload,
 } from "@tracking-auto/domain";
+import { formatDisplayPrice } from "@tracking-auto/shared";
 import { AuditService } from "../audit/audit.service";
 import { CoinsService } from "../coins/coins.service";
 import { PrismaService } from "../database/prisma.service";
@@ -574,7 +575,7 @@ export class SignalsService {
           status: s.status,
           direction: v?.direction ?? s.direction,
           instrument: v?.instrument ?? s.instrument,
-          entry: v?.entry == null ? null : String(v.entry),
+          entry: v?.entry == null ? null : formatDisplayPrice(Number(v.entry)),
         },
       ];
     });

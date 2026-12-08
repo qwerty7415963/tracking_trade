@@ -118,6 +118,26 @@ describe("daily sheet mapper", () => {
     expect(limit.total).toBe(0);
   });
 
+  it("shortens long entry prices and keeps small-coin precision", () => {
+    const btc = positionRow(
+      position({
+        coin: "BTC",
+        entryPrice: 47276.75675412,
+        entries: [{ price: 47276.75675412, notional: 1000 }],
+      }),
+    );
+    expect(btc?.entry).toBe("47276.76");
+
+    const pepe = positionRow(
+      position({
+        coin: "PEPE",
+        entryPrice: 0.000003595,
+        entries: [{ price: 0.000003595, notional: 10 }],
+      }),
+    );
+    expect(pepe?.entry).toBe("0.00000359");
+  });
+
   it("sums displayed percentages and counts states", () => {
     const report = buildDailyReport(
       [

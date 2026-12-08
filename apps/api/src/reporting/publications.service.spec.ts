@@ -96,7 +96,10 @@ const SIGNAL = {
 describe("PublicationsService.sendPublication", () => {
   function okSetup() {
     const prisma = {
-      virtualPosition: { findUnique: jest.fn(async () => POSITION) },
+      virtualPosition: {
+        findUnique: jest.fn(async () => POSITION),
+        findMany: jest.fn(async () => []),
+      },
       signal: { findUnique: jest.fn(async () => SIGNAL) },
       sourceMessage: { findUnique: jest.fn(async () => ({ sourceUrl: "https://t.me/c/1" })) },
       telegramPublication: {
@@ -149,6 +152,37 @@ describe("PublicationsService.sendPublication", () => {
     expect(sendArgs.replyToMessageId).toBe("111");
     expect(String(sendArgs.caption)).toContain("Long ETH");
     expect(String(sendArgs.caption)).toContain("filled");
+  });
+
+  it("rounds long market-entry prices in captions and card digits", async () => {
+    const setup = okSetup();
+    const tps = [48103.51350824, 49757.02701648];
+    (setup.prisma.virtualPosition.findUnique as jest.Mock).mockResolvedValue({
+      ...POSITION,
+      coin: "BTC",
+      entryPrice: 47276.75675412,
+      stopLoss: 46450,
+      takeProfits: tps,
+      signal: {
+        ...POSITION.signal,
+        versions: [
+          {
+            direction: "LONG",
+            takeProfits: tps,
+            normalizedPayloadJson: { sourceMessageId: "m1" },
+          },
+        ],
+      },
+    });
+    const svc = service(setup);
+    await svc.sendPublication("pub1", sendInput({ markPrice: 47290.87654321 }));
+    const caption = captionOf(setup);
+    expect(caption).toContain("- Entry: 47276.76");
+    expect(caption).toContain("- SL: 46450");
+    expect(caption).toContain("- TP: 48103.51, 49757.03");
+
+    const { snapshot } = await svc.buildSnapshot("pos1", 47290.87654321);
+    expect(snapshot.priceDigits).toBe(2);
   });
 
   it("refuses invalid mark price without sending", async () => {
@@ -390,6 +424,23 @@ describe("PublicationsService.sendPublication", () => {
     expect(caption).toContain("- Entry: 2500, 2450 (đã khớp 1/2 lệnh)");
   });
 
+  it("shortens long DCA entry prices", async () => {
+    const setup = okSetup();
+    (setup.prisma.virtualPosition.findUnique as jest.Mock).mockResolvedValue({
+      ...POSITION,
+      coin: "BTC",
+      entries: [
+        { price: 47276.75675412, notional: 100000 },
+        { price: 46000.12345678, notional: 50000 },
+      ],
+      pendingEntries: [{ price: 46000.12345678, notional: 50000 }],
+    });
+    const svc = service(setup);
+    await svc.sendPublication("pub1", sendInput({ showAllEntries: true }));
+    const sendArgs = (setup.sender.sendPhoto as jest.Mock).mock.calls[0][0] as Record<string, unknown>;
+    expect(String(sendArgs.caption)).toContain("- Entry: 47276.76, 46000.12 (đã khớp 1/2 lệnh)");
+  });
+
   it("keeps a single-entry caption clean", async () => {
     const setup = okSetup();
     const svc = service(setup);
@@ -479,7 +530,7 @@ describe("PublicationsService.sendPublication", () => {
     });
     const svc = service(setup);
     await svc.sendPublication("pub1", sendInput());
-    expect(captionOf(setup)).toContain("- TP: 139.067, 1000");
+    expect(captionOf(setup)).toContain("- TP: 139.07, 1000");
   });
 
   it("marks the TP that already hit inside the list", async () => {

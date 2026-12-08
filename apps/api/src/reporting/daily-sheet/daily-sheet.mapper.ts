@@ -1,4 +1,5 @@
 import { realizedPnl, splitTps } from "@tracking-auto/domain";
+import { formatDisplayPrice } from "@tracking-auto/shared";
 
 export type DailySheetState = "Processing" | "TP" | "SL" | "BE" | "Limit";
 
@@ -66,7 +67,7 @@ export function readEntryLevels(value: unknown): EntryLevel[] {
 
 function priceText(value: number): string {
   if (!Number.isFinite(value)) return "";
-  return String(Number(value.toFixed(10)));
+  return formatDisplayPrice(value);
 }
 
 function entryText(levels: EntryLevel[], fallback: number): string {

@@ -13,6 +13,7 @@ import { OpenModeService } from "./open-mode.service";
 import { CoinsService } from "../coins/coins.service";
 import { SOURCE_KINDS } from "../sources/dto/source.dto";
 import { SourcesService } from "../sources/sources.service";
+import { formatDisplayPrice } from "@tracking-auto/shared";
 
 interface TgUser {
   id: number;
@@ -243,6 +244,14 @@ export function displayOrDash(value: string | null | undefined): string {
   return value;
 }
 
+function displayPriceOrDash(value: string | number | null | undefined): string {
+  if (value === null || value === undefined) return "—";
+  if (typeof value === "string" && (!value.trim() || value === "UNKNOWN")) return "—";
+  const numeric = typeof value === "number" ? value : Number(value);
+  if (Number.isFinite(numeric)) return formatDisplayPrice(numeric);
+  return displayOrDash(String(value));
+}
+
 export function formatReviewReason(missing: string[], ambiguities: string[]): string {
   if (missing.length > 0) return `thiếu ${missing.join(", ")}`;
   if (ambiguities.length > 0) return ambiguities.join(", ");
@@ -312,7 +321,7 @@ export function formatSignalReviewCard(input: SignalReviewInput): string {
   const lines = [
     `🔍 REVIEW — ${displayOrDash(input.direction)} ${displayOrDash(input.instrument)} [${input.status}${input.versionNumber ? ` v${input.versionNumber}` : ""}]`,
     `Lý do: ${formatReviewReason(input.missing, input.ambiguities)}`,
-    `Entry: ${displayOrDash(input.entry)} | SL: ${displayOrDash(input.stopLoss)} | TP: ${input.takeProfits.length > 0 ? input.takeProfits.join(", ") : "—"}${input.leverage ? ` | Lev: ${input.leverage}x` : ""}`,
+    `Entry: ${displayPriceOrDash(input.entry)} | SL: ${displayPriceOrDash(input.stopLoss)} | TP: ${input.takeProfits.length > 0 ? input.takeProfits.map(formatDisplayPrice).join(", ") : "—"}${input.leverage ? ` | Lev: ${input.leverage}x` : ""}`,
     `Nguồn: ${input.sourceName} (${input.platform}) • ${formatReviewTime(input.timestamp)}`,
   ];
   if (input.messageText && input.messageText.trim()) {
@@ -739,7 +748,10 @@ export class OperatorBotService implements OnModuleInit, OnModuleDestroy {
           volume: r.closedSize,
           open: false,
         }, actor);
-        await reply(`Closed ${r.closedSize} @ ${JSON.stringify(r.position.closePrice)}.${card}`);
+        const closeText = Number.isFinite(closePrice)
+          ? formatDisplayPrice(closePrice)
+          : String(r.position.closePrice);
+        await reply(`Closed ${r.closedSize} @ ${closeText}.${card}`);
         return;
       }
       case "tp": {
@@ -774,7 +786,7 @@ export class OperatorBotService implements OnModuleInit, OnModuleDestroy {
         }, actor);
         const head = r.fullyClosed ? "TP toàn bộ" : "TP một phần";
         await reply(
-          `${head}: ${Number(r.closedSize.toFixed(6))} @ ${r.markPrice} → PnL ${r.realized.toFixed(2)}; còn ${Number(r.remainingSize.toFixed(6))}.${card}`,
+          `${head}: ${Number(r.closedSize.toFixed(6))} @ ${formatDisplayPrice(r.markPrice)} → PnL ${r.realized.toFixed(2)}; còn ${Number(r.remainingSize.toFixed(6))}.${card}`,
         );
         return;
       }
@@ -789,7 +801,8 @@ export class OperatorBotService implements OnModuleInit, OnModuleDestroy {
           return;
         }
         const r = await this.trading.updateStopLoss(a, price, actor);
-        await reply(`SL ${r.old ?? "-"} → ${r.new}.`);
+        const oldSl = r.old === null ? "-" : formatDisplayPrice(r.old);
+        await reply(`SL ${oldSl} → ${formatDisplayPrice(r.new)}.`);
         return;
       }
       case "positions": {
@@ -803,7 +816,7 @@ export class OperatorBotService implements OnModuleInit, OnModuleDestroy {
             .slice(0, 10)
             .map(
               (p) =>
-                `${p.id} ${p.coin} ${p.direction} ${String(p.remainingSize)} @ ${String(p.entryPrice)} [${p.status}]`,
+                `${p.id} ${p.coin} ${p.direction} ${String(p.remainingSize)} @ ${formatDisplayPrice(Number(p.entryPrice))} [${p.status}]`,
             )
             .join("\n"),
         );

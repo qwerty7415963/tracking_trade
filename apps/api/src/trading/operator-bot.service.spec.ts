@@ -151,6 +151,7 @@ describe("review card helpers", () => {
       timestamp: null,
       url: null,
     });
+    expect(text).toContain("Entry: 2.05 | SL: 1.2 | TP: 10.28");
     expect(text).toContain("Bài gốc (MegaLodon Futures):");
     expect(text).not.toContain("không rõ tác giả");
   });
@@ -228,6 +229,25 @@ describe("OperatorBotService.handleMessage", () => {
     // bypass rate limit between distinct commands in test by waiting? No — use fresh instance per command.
     await svc.handleMessage({ ...PRIVATE_ALICE, text: "/positions" });
     expect(sent[0].text).toContain("ETH LONG");
+  });
+
+  it("/positions shortens long entry prices", async () => {
+    const { svc, sent } = bot({
+      trading: {
+        listPositions: jest.fn(async () => [
+          {
+            id: "abcdefgh",
+            coin: "BTC",
+            direction: "LONG",
+            remainingSize: 1,
+            entryPrice: 47276.75675412,
+            status: "OPEN",
+          },
+        ]),
+      },
+    });
+    await svc.handleMessage({ ...PRIVATE_ALICE, text: "/positions" });
+    expect(sent[0].text).toContain("@ 47276.76 [OPEN]");
   });
 
   it("reports command failures without leaking stacks", async () => {

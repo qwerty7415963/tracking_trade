@@ -15,6 +15,7 @@ import {
   crossMarginRatio,
   effectiveMmrFor,
 } from "@tracking-auto/domain";
+import { displayPriceDigits, formatDisplayPrice } from "@tracking-auto/shared";
 import { MarketDataService } from "../market-data/market-data.service";
 import {
   RENDER_JOB_ID_PREFIX,
@@ -199,7 +200,11 @@ function entryFillNote(position: { entries: unknown; pendingEntries: unknown }):
  */
 function takeProfitList(tps: number[], hitCount: number): string {
   return tps
-    .map((tp, i) => (i < hitCount ? `${tp} (đã khớp TP${i + 1})` : String(tp)))
+    .map((tp, i) =>
+      i < hitCount
+        ? `${formatDisplayPrice(Number(tp))} (đã khớp TP${i + 1})`
+        : formatDisplayPrice(Number(tp)),
+    )
     .join(", ");
 }
 
@@ -236,7 +241,9 @@ function readEntryPrices(value: unknown): number[] {
  */
 function entryPriceList(position: { entries: unknown; entryPrice: unknown }): string {
   const prices = readEntryPrices(position.entries);
-  return prices.length > 0 ? prices.map(String).join(", ") : String(asNumber(position.entryPrice));
+  return prices.length > 0
+    ? prices.map(formatDisplayPrice).join(", ")
+    : formatDisplayPrice(asNumber(position.entryPrice));
 }
 
 /**
@@ -415,7 +422,8 @@ export class PublicationsService {
       instrument: displayBase(position.coin),
       status: "limit",
       entry: entryPriceList(position),
-      stopLoss: position.stopLoss === null ? "" : String(asNumber(position.stopLoss)),
+      stopLoss:
+        position.stopLoss === null ? "" : formatDisplayPrice(asNumber(position.stopLoss)),
       takeProfit: takeProfitList(tps, 0),
       sourceDisplayName: position.signal?.source.displayName ?? "unknown source",
       sourceUrl,
@@ -676,7 +684,7 @@ export class PublicationsService {
       brokerSnapshotAt: new Date().toISOString(),
       snapshotId: `snap_${position.id}_${Date.now()}`,
       status: isOpen ? "OPEN" : "CLOSED",
-      priceDigits: decimals(entry),
+      priceDigits: displayPriceDigits(entry),
       volumeDigits: decimals(volume),
       // Position-stats card extras (pnl-strip ignores them).
       leverage: position.leverage,
@@ -844,8 +852,9 @@ export class PublicationsService {
       status: request.status === "entry" ? "filled" : request.status,
       entry: (request.showAllEntries
         ? entryPriceList(position)
-        : String(snapshot.entryPrice)) + entryFillNote(position),
-      stopLoss: position.stopLoss === null ? "" : String(asNumber(position.stopLoss)),
+        : formatDisplayPrice(snapshot.entryPrice)) + entryFillNote(position),
+      stopLoss:
+        position.stopLoss === null ? "" : formatDisplayPrice(asNumber(position.stopLoss)),
       takeProfit: takeProfitList(tps, hitCount),
       sourceDisplayName: signal?.source.displayName ?? "unknown source",
       sourceUrl,

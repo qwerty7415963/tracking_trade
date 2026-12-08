@@ -1,2 +1,1 @@
-// Phase 1: shared utilities land here.
-export {};
+export { displayPriceDigits, formatDisplayPrice } from "./price-format";

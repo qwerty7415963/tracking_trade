@@ -22,7 +22,8 @@ Thứ tự TP phải giữ nguyên thứ tự đã nhập.
 - `1R = |entry - stopLoss|`
 - LONG: `TP(nR) = entry + n × 1R`
 - SHORT: `TP(nR) = entry - n × 1R`
-- Làm tròn theo số thập phân lớn nhất của `entry`, `SL`, `n`.
+- Làm tròn **tính toán** theo số thập phân lớn nhất của `entry`, `SL`, `n`.
+- Hiển thị caption/card/sheet: giá `>= 1` tối đa 2 chữ số thập phân; giá `< 1` tối đa 3 chữ số có nghĩa. Không đổi giá lưu/tính toán.
 - `TP` thường: giá tuyệt đối.
 - `TP` phần trăm: `%` theo khoảng cách từ entry.
 - Block TP hỗ trợ nhiều token liên tiếp: `1R`, `2R`, `1.5R`, `130000`, `20%`.
