@@ -6,7 +6,7 @@
 
 1. Hệ thống chỉ giao dịch giấy — không có live trading để bật/tắt.
 2. Kiểm tra **database, Redis và cấu hình**.
-3. Kiểm tra **market data** (Hyperliquid reachable).
+3. Kiểm tra **market data** (Binance futures/spot reachable).
 4. Khôi phục **queue và publication pending**.
 5. Vị thế OPEN/TP_HIT giữ nguyên, tiếp tục theo dõi từ chu kỳ poll tiếp theo.
 

@@ -109,8 +109,8 @@ model SignalVersion {
   instrument            String
   direction             String
   orderType             String?  @map("order_type")
-  entry                 Decimal? @db.Decimal(30, 8)
-  stopLoss              Decimal? @map("stop_loss") @db.Decimal(30, 8)
+  entry                 Decimal? @db.Decimal(30, 12)
+  stopLoss              Decimal? @map("stop_loss") @db.Decimal(30, 12)
   takeProfits           Json?    @map("take_profits")
   normalizedPayloadJson Json?    @map("normalized_payload_json")
   parserVersion         String?  @map("parser_version")
@@ -180,8 +180,8 @@ model VirtualPosition {
   coin            String
   direction       String
   size            Decimal   @db.Decimal(30, 8)
-  entryPrice      Decimal   @map("entry_price") @db.Decimal(30, 8)
-  stopLoss        Decimal?  @map("stop_loss") @db.Decimal(30, 8)
+  entryPrice      Decimal   @map("entry_price") @db.Decimal(30, 12)
+  stopLoss        Decimal?  @map("stop_loss") @db.Decimal(30, 12)
   takeProfits     Json      @map("take_profits")
   leverage        Int
   remainingSize   Decimal   @map("remaining_size") @db.Decimal(30, 8)
@@ -198,7 +198,7 @@ model VirtualPosition {
    */
   filledAt        DateTime? @map("filled_at")
   closedAt        DateTime? @map("closed_at")
-  closePrice      Decimal?  @map("close_price") @db.Decimal(30, 8)
+  closePrice      Decimal?  @map("close_price") @db.Decimal(30, 12)
   realizedPnl     Decimal?  @map("realized_pnl") @db.Decimal(30, 8)
   cardKind        String    @default("position-stats") @map("card_kind")
   // Pending-entry /pos orders ask for the card style before the first fill;

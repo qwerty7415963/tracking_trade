@@ -88,7 +88,9 @@ export class VirtualAccountsService {
     const positions = await this.prisma.virtualPosition.findMany({
       where: { accountId: id, status: { in: ["OPEN", "TP_HIT"] } },
     });
-    const mids = await this.marketData.getAllMids().catch(() => ({} as Record<string, number>));
+    const mids = await this.marketData
+      .getAllMids(positions.map((p) => p.coin))
+      .catch(() => ({} as Record<string, number>));
     const priced = positions.map((p) => ({
       coin: p.coin,
       direction: p.direction as "LONG" | "SHORT",

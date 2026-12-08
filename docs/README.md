@@ -2,7 +2,7 @@
 
 Tài liệu kỹ thuật cho hệ thống theo dõi tín hiệu giao dịch bằng **tài khoản ảo** (paper trading):
 
-**Luồng hệ thống:** Telegram + X → Phân tích tín hiệu → Duyệt/mở (AUTO/APPROVE) → Vị thế giấy theo giá Hyperliquid → TP/SL → Ảnh card → Telegram reporting.
+**Luồng hệ thống:** Telegram + X → Phân tích tín hiệu → Duyệt/mở (AUTO/APPROVE) → Vị thế giấy theo giá Binance → TP/SL → Ảnh card → Telegram reporting.
 
 Bộ tài liệu này được biên soạn từ bản *Technical Design & AI Coding Implementation Plan v1.0 (12/10/2026)*. Nội dung chỉ tổng hợp từ plan gốc; các quyết định chưa được chốt được liệt kê tại [10-chuan/open-decisions.md](10-chuan/open-decisions.md).
 
@@ -44,7 +44,7 @@ Telegram Connector ---- X Connector
          Virtual Positions (giấy)
                   |
                   v
-       Hyperliquid Market Data
+       Binance Market Data
            TP/SL detector
                   |
           +-------+--------+
@@ -69,7 +69,7 @@ Telegram Connector ---- X Connector
 | [`08-deploy`](08-deploy/docker-cicd.md) | Docker Compose, GitHub Actions CI/CD, backup/restore, recovery |
 | [`09-kiem-thu`](09-kiem-thu/acceptance-tests.md) | Danh sách acceptance tests |
 | [`10-chuan`](10-chuan/definition-of-done.md) | Definition of Done, hướng dẫn AI coding agent, security checklist, quyết định chưa chốt |
-| [`adr`](adr/README.md) | Architecture Decision Records (12 ADR) |
+| [`adr`](adr/README.md) | Architecture Decision Records |
 
 ---
 

@@ -173,7 +173,7 @@ export class VirtualTradingService {
     const entryMarket = readEntryMarket(version.normalizedPayloadJson);
     const payloadLevels = readPayloadEntries(version.normalizedPayloadJson);
     const coin = await this.marketData.resolveCoin(version.instrument);
-    if (!coin) throw new ConflictException(`NO_SYMBOL_MAP: ${version.instrument} not on Hyperliquid`);
+    if (!coin) throw new ConflictException(`NO_SYMBOL_MAP: ${version.instrument} not on Binance`);
     const initialMid = await this.marketData.getMid(coin);
     if (initialMid === null) throw new ConflictException(`NO_QUOTE for ${coin}: refusing to open without a mark`);
     const requestedDelay = Number(opts.marketEntryDelayMs ?? 0);
@@ -276,10 +276,12 @@ export class VirtualTradingService {
           notional: hasCustomNotional ? targetNotional : sliceNotional,
         }));
 
-    const mids = await this.marketData.getAllMids().catch(() => ({} as Record<string, number>));
     const opens = await this.prisma.virtualPosition.findMany({
       where: { accountId, status: { in: OPEN_STATUSES } },
     });
+    const mids = await this.marketData
+      .getAllMids(opens.map((p) => p.coin))
+      .catch(() => ({} as Record<string, number>));
     const priced = opens.map((p) => ({
       coin: p.coin,
       direction: p.direction as VirtualDirection,
@@ -747,7 +749,7 @@ export class VirtualTradingService {
     if (positions.length === 0) return [];
     let mids: Record<string, number>;
     try {
-      mids = await this.marketData.getAllMids();
+      mids = await this.marketData.getAllMids(positions.map((p) => p.coin));
     } catch {
       return [];
     }

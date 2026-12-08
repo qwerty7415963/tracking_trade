@@ -1255,7 +1255,7 @@ describe("OperatorBotService.handleCallback", () => {
     const flow = {
       approveSignal: jest.fn(async () => ({
         position: null,
-        openError: "NO_SYMBOL_MAP: UNKNOWN not on Hyperliquid",
+        openError: "NO_SYMBOL_MAP: UNKNOWN not on Binance",
         published: false,
       })),
     };
@@ -1271,7 +1271,7 @@ describe("OperatorBotService.handleCallback", () => {
       message: { message_id: 7, chat: { id: 100, type: "private" }, text: "card" },
       data: "appr:signal:s1",
     });
-    expect(answered).toContain("Approved. Open failed: NO_SYMBOL_MAP: UNKNOWN not on Hyperliquid");
+    expect(answered).toContain("Approved. Open failed: NO_SYMBOL_MAP: UNKNOWN not on Binance");
   });
 
   it("rejects signals and edits the message", async () => {

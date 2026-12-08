@@ -175,7 +175,7 @@ export class DailySheetService implements OnModuleInit, OnModuleDestroy {
     });
 
     const mids = await this.marketData
-      .getAllMids()
+      .getAllMids([...new Set(records.map((row) => row.coin))])
       .catch(() => ({} as Record<string, number>));
     const filled = records
       .filter((row) => row.filledAt && row.filledAt >= start && row.filledAt < end)

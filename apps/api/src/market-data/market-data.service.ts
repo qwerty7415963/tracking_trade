@@ -1,11 +1,6 @@
-import { Inject, Injectable, Module } from "@nestjs/common";
-import { AppConfigModule } from "../config/config.module";
+import { Inject, Injectable } from "@nestjs/common";
 import { APP_CONFIG, AppConfig } from "../config/app.config";
-import {
-  HyperliquidAssetMeta,
-  HyperliquidMarketData,
-  HyperliquidMeta,
-} from "@tracking-auto/market-data";
+import { BinanceAsset, BinanceMarketData } from "@tracking-auto/market-data";
 import { effectiveMmrFor } from "@tracking-auto/domain";
 
 export interface AssetSpec {
@@ -16,61 +11,63 @@ export interface AssetSpec {
   maintenanceMarginRate: number;
 }
 
-/** Minimum order notional (USDC) enforced for paper sizing realism. */
+/** Minimum order notional (USDT) enforced for paper sizing realism. */
 export const MIN_NOTIONAL_USDC = 10;
 
 @Injectable()
 export class MarketDataService {
-  private readonly client: HyperliquidMarketData;
+  private readonly client: BinanceMarketData;
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
-    this.client = new HyperliquidMarketData(config.hyperliquidApiUrl);
+    this.client = new BinanceMarketData({
+      futuresUrl: config.binanceFapiUrl,
+      spotUrl: config.binanceSpotUrl,
+      market: config.binanceMarket,
+      metaTtlMs: config.binanceMetaTtlMs,
+      timeoutMs: config.marketHttpTimeoutMs,
+    });
   }
 
-  getAllMids(): Promise<Record<string, number>> {
-    return this.client.getAllMids();
+  /**
+   * Quotes keyed by canonical coin. Pass the coins in play to hit the
+   * per-symbol endpoints; omit them only when a full snapshot is required.
+   */
+  getAllMids(coins?: string[]): Promise<Record<string, number>> {
+    return this.client.getAllMids(coins);
   }
 
-  getMeta(force = false): Promise<HyperliquidMeta> {
-    return this.client.getMeta(force);
+  getMids(coins: string[]): Promise<Record<string, number>> {
+    return this.client.getMids(coins);
   }
 
-  async resolveCoin(canonical: string): Promise<string | null> {
-    const meta = await this.getMeta();
-    return this.client.resolveCoin(canonical, meta);
+  resolveCoin(canonical: string): Promise<string | null> {
+    return this.client.resolveCoin(canonical);
   }
 
-  async getMid(coin: string): Promise<number | null> {
+  getMid(coin: string): Promise<number | null> {
     return this.client.getMid(coin);
   }
 
   /**
-   * Tradable spec for a coin: size decimals/step from meta,
-   * min size from the $10 notional floor, MMR default 1%.
+   * Tradable spec for a coin: step/min notional from Binance filters,
+   * min size from the $10 floor or the exchange minimum, MMR default 1%.
    */
   async assetSpec(coin: string): Promise<AssetSpec | null> {
-    const meta = await this.getMeta();
-    const asset: HyperliquidAssetMeta | undefined = meta.universe.find(
-      (a) => a.name === coin,
-    );
+    const asset: BinanceAsset | null = await this.client.assetFor(coin);
     if (!asset) return null;
-    const sizeIncrement = 1 / 10 ** asset.szDecimals;
-    const mids = await this.getAllMids().catch(() => ({} as Record<string, number>));
-    const refPrice = mids[coin] > 0 ? mids[coin] : 1;
-    const minSize = Math.ceil(MIN_NOTIONAL_USDC / refPrice / sizeIncrement) * sizeIncrement;
+    const mids = await this.getAllMids([coin]).catch(() => ({} as Record<string, number>));
+    const refPrice = mids[asset.coin] > 0 ? mids[asset.coin] : null;
+    const floor = Math.max(MIN_NOTIONAL_USDC, asset.minNotional);
+    const steps = refPrice
+      ? Math.max(Math.ceil(floor / refPrice / asset.stepSize - 1e-9), 1)
+      : 1;
+    const minSize = steps * asset.stepSize;
     return {
-      coin,
+      coin: asset.coin,
       szDecimals: asset.szDecimals,
       minSize,
-      sizeIncrement,
-      maintenanceMarginRate: effectiveMmrFor(coin, 0),
+      sizeIncrement: asset.stepSize,
+      maintenanceMarginRate: effectiveMmrFor(asset.coin, 0),
     };
   }
 }
-
-@Module({
-  imports: [AppConfigModule],
-  providers: [MarketDataService],
-  exports: [MarketDataService],
-})
-export class MarketDataModule {}

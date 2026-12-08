@@ -9,7 +9,7 @@
 - Giá và volume dùng **decimal-safe representation** (không dùng float).
 - Không chỉ dựa vào Redis hoặc in-memory cache để deduplicate.
 - Không lưu secret dạng plaintext trong logs.
-- **Giá Hyperliquid là nguồn sự thật** cho mark price; DB + ledger là hệ thống ghi chép nhất quán.
+- **Giá Binance là nguồn sự thật** cho mark price; DB + ledger là hệ thống ghi chép nhất quán.
 - Xóa nguồn là **soft delete** để giữ lịch sử.
 
 ## 2. Các bảng chính
@@ -166,7 +166,7 @@ Lưu từng phiên bản tín hiệu **bất biến**.
 
 ### 2.9 `virtual_accounts`
 
-Tài khoản giấy (paper) mô phỏng cross-margin Hyperliquid.
+Tài khoản giấy (paper) mô phỏng cross-margin perp.
 
 | Trường | Ghi chú |
 |---|---|
@@ -180,14 +180,14 @@ Tài khoản giấy (paper) mô phỏng cross-margin Hyperliquid.
 
 ### 2.10 `virtual_positions`
 
-Vị thế giấy theo dõi giá Hyperliquid.
+Vị thế giấy theo dõi giá Binance.
 
 | Trường | Ghi chú |
 |---|---|
 | `id` | Khóa chính |
 | `account_id` | FK tới `virtual_accounts` |
 | `signal_id` / `signal_version_id` | FK tới tín hiệu gốc (traceability) |
-| `coin` | Tên coin Hyperliquid đã resolve (ví dụ `ETH`, `PAXG`) |
+| `coin` | Tên coin canonical đã resolve (ví dụ `ETH`, `PAXG`) |
 | `direction` | `LONG` \| `SHORT` |
 | `size` | Size mở (đơn vị coin) |
 | `entry_price` | Giá entry của signal (fallback mid lúc mở); với lệnh nhiều entry = **giá TB có trọng số** của các level đã khớp |
@@ -331,7 +331,7 @@ Gán qua `sources.parser_profile_id` (`PATCH /v1/sources/:id`).
 - Giá/volume dùng decimal-safe representation.
 - Deduplicate không dựa vào Redis/in-memory.
 - Không lưu secret trong logs.
-- Giá Hyperliquid là nguồn sự thật cho mark price; thiếu quote thì từ chối, không đoán.
+- Giá Binance là nguồn sự thật cho mark price; thiếu quote thì từ chối, không đoán.
 
 ## 4. Liên kết tài liệu
 

@@ -60,7 +60,7 @@ export interface ParserInput {
 
 // Explicit symbol map only. Unknown symbols are NEVER fuzzy-matched.
 // Values are canonical names; the market-data resolver confirms them
-// against the live Hyperliquid universe (data-driven mapping).
+// against the live Binance universe (data-driven mapping).
 export const SYMBOL_MAP: Record<string, string> = {
   GOLD: "XAU",
   XAUUSD: "XAU",

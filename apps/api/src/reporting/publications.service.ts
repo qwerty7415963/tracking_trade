@@ -461,7 +461,9 @@ export class PublicationsService {
       const opens = await this.prisma.virtualPosition.findMany({
         where: { accountId: position.accountId, status: { in: ["OPEN", "TP_HIT"] } },
       });
-      const mids = await this.marketData.getAllMids().catch(() => null);
+      const mids = await this.marketData
+        .getAllMids(opens.map((row) => row.coin))
+        .catch(() => null);
       const otherPriced = opens
         .filter((p) => p.id !== position.id)
         .map((p) => ({

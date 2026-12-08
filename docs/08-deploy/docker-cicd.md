@@ -80,7 +80,7 @@ Mục tiêu: chống supply-chain attack (package bị chiếm quyền, chèn m�
 - File mẫu **`.env.example` nằm ở thư mục gốc dự án**; copy thành `.env` rồi điền giá trị thật.
 - **Không commit `.env`** (đưa vào `.gitignore` khi scaffold repo); file `.env` trên VPS đặt quyền `600`.
 - Không điền secret thật vào `.env.example`; không bake secret vào Docker image — truyền qua environment khi chạy container.
-- `HYPERLIQUID_API_URL` mặc định `https://api.hyperliquid.xyz` (public, không key).
+- `BINANCE_FAPI_URL` / `BINANCE_SPOT_URL` mặc định `https://fapi.binance.com` / `https://api.binance.com` (public, không key); `BINANCE_MARKET=auto` dùng futures trước, spot cho coin không có futures.
 - **Node.js runtime:** **24.22.1 LTS** cho local + CI (`setup-node`), image dùng `node:24-slim` pin digest (`sha256:55fb5f5a...`); `package.json` có `engines.node` chặn version ngoài khoảng `>=24.22.1 <25`.
 - Notional mỗi coin lưu trong `tradable_coins` (BTC/ETH/SOL 100k, còn lại 50k); đổi bằng `/vol` hoặc API notional, không cần env.
 - `OPERATOR_USERNAMES`: danh sách username duy nhất có quyền approve/kill switch/quản trị (comma-separated).

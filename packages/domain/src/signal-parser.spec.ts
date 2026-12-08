@@ -207,6 +207,16 @@ describe("parseSignal", () => {
     expect(missingRequiredFields(noEntry)).toContain("entry");
   });
 
+  it("detects non-major coins when entry says market", () => {
+    const parsed = parseSignal(
+      { ...base, text: "LONG PEPE entry market SL 0.0000032 TP 0.0000042" },
+      { coinUniverse: ["BTC", "PEPE"] },
+    );
+    expect(parsed.instrument).toBe("PEPE");
+    expect(parsed.entryMarket).toBe(true);
+    expect(missingRequiredFields(parsed)).toEqual([]);
+  });
+
   it("applies channel profile aliases over the built-in map", () => {
     const parsed = parseSignal(
       { ...base, text: "BUY PAWS Entry 1 SL 0.9 TP 1.1" },

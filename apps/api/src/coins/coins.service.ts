@@ -51,7 +51,7 @@ export class CoinsService {
   }
 
   /**
-   * Fixed USDC notional for a resolved Hyperliquid coin. A missing or invalid
+   * Fixed USDC notional for a resolved coin. A missing or invalid
    * row falls back to the symbol defaults so sizing never silently becomes 0.
    */
   async notionalFor(symbol: string): Promise<number> {

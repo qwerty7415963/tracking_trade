@@ -1,4 +1,4 @@
-// Virtual (paper) perpetual account on Hyperliquid-style markets.
+// Virtual (paper) perpetual account on Binance-style markets.
 // Pure functions. MVP: PnL + cross-margin ratio + liquidation approx.
 // No fees, no funding (explicitly out of MVP scope).
 

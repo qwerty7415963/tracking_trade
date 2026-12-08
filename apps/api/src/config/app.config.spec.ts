@@ -44,7 +44,11 @@ describe("loadAppConfig", () => {
 
   it("defaults paper-trading settings", () => {
     const config = loadAppConfig({});
-    expect(config.hyperliquidApiUrl).toBe("https://api.hyperliquid.xyz");
+    expect(config.binanceFapiUrl).toBe("https://fapi.binance.com");
+    expect(config.binanceSpotUrl).toBe("https://api.binance.com");
+    expect(config.binanceMarket).toBe("auto");
+    expect(config.binanceMetaTtlMs).toBe(3_600_000);
+    expect(config.marketHttpTimeoutMs).toBe(3000);
     expect(config.marketPollMs).toBe(5000);
     expect(config.posMarketEntryDelayMs).toBe(3000);
     expect(config.posMarketCardMinAgeMs).toBe(3000);
@@ -79,6 +83,22 @@ describe("loadAppConfig", () => {
     expect(config.settlePublishTimeoutMs).toBe(30000);
     expect(config.defaultAccountId).toBe("acc-1");
     expect(config.reportDestinationChatId).toBe("@chan");
+  });
+
+  it("parses Binance market overrides", () => {
+    const config = loadAppConfig({
+      BINANCE_FAPI_URL: "https://fapi.example",
+      BINANCE_SPOT_URL: "https://spot.example",
+      BINANCE_MARKET: "spot",
+      BINANCE_META_TTL_MS: "120000",
+      MARKET_HTTP_TIMEOUT_MS: "1500",
+    });
+    expect(config.binanceFapiUrl).toBe("https://fapi.example");
+    expect(config.binanceSpotUrl).toBe("https://spot.example");
+    expect(config.binanceMarket).toBe("spot");
+    expect(config.binanceMetaTtlMs).toBe(120_000);
+    expect(config.marketHttpTimeoutMs).toBe(1500);
+    expect(loadAppConfig({ BINANCE_MARKET: "nope" }).binanceMarket).toBe("auto");
   });
 
   it("always boots with trading disabled even if env tries otherwise", () => {

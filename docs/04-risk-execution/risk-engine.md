@@ -8,7 +8,7 @@ Trước khi mở vị thế ảo (`evaluateVirtualRisk`), hệ thống kiểm t
 
 - **Kill switch** không chặn (`STOP_ALL_MUTATIONS` chặn mọi mutation; `STOP_NEW_TRADES` chặn mở mới).
 - **Approval hợp lệ** (đúng version, decision APPROVED).
-- **Coin đã map** (resolve được từ universe Hyperliquid live).
+- **Coin đã map** (resolve được từ universe Binance live).
 - **Size** ≥ min size và đúng step (`sizeIncrement`).
 - **Leverage** hợp lệ (1..50).
 - **Margin đủ**: `notional / leverage ≤ equity`.
@@ -27,7 +27,7 @@ size = notional / entryPrice
 - Notional lấy từ `tradable_coins.notional_usd`: BTC/ETH/SOL mặc định 100k, các coin khác 50k.
 - Đổi notional bằng `/vol <SYM> <amount|reset>` hoặc `PUT /api/v1/operations/notional/:symbol` (có audit).
 - Entry = `SignalVersion.entry` cho limit; position tạo `PENDING_ENTRY` (size 0) và chỉ mở khi giá chạm entry[0]. Market entry (`entryMarket`) dùng mid tại lúc mở — không đoán; `/pos` chờ **3s** rồi mới lấy mid, các luồng REST/AUTO/`/approve` không delay.
-- **Làm tròn size xuống** theo `sizeIncrement` từ `meta`.
+- **Làm tròn size xuống** theo `sizeIncrement` từ filter `LOT_SIZE`.
 - Size tối thiểu từ `minSize`.
 - Nếu size < min → **reject lệnh** (`MIN_SIZE_EXCEEDS_NOTIONAL`).
 - **Nhiều entry (DCA)**: toàn bộ level nằm trong `pending_entries` lúc mở; entry[0] full notional, mỗi level i≥1 đóng băng **notional/N** và chỉ cộng size khi giá chạm (`applyEntryFill`, giá TB có trọng số). Entry đầu khớp mới chuyển `OPEN` và bắt đầu tính margin. Tổng notional tối đa = `notional × (1 + (N−1)/N)`. **Không chạy lại risk gate** cho các lần DCA — nếu `size×mark/leverage > balance` chỉ ghi audit `position.entry_over_margin`.

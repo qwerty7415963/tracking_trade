@@ -141,8 +141,8 @@ function detectInstrument(
     if (mapped) return { instrument: mapped, ambiguous: false };
     return { instrument: null, ambiguous: true };
   }
-  const pair = upper.match(FOREX_PAIR);
-  if (pair) return { instrument: resolveAlias(pair[1], profile), ambiguous: false };
+  // Coin-universe words before FOREX_PAIR: "entry market" must not turn the
+  // literal word MARKET into the instrument for non-BTC/ETH/SOL coins.
   if (coinUniverse) {
     const allowed = new Set(coinUniverse.map((c) => c.toUpperCase()));
     const words = upper.match(/\b([A-Z]{2,12})\b/g) ?? [];
@@ -150,6 +150,8 @@ function detectInstrument(
       if (allowed.has(w)) return { instrument: resolveAlias(w, profile), ambiguous: false };
     }
   }
+  const pair = upper.match(FOREX_PAIR);
+  if (pair) return { instrument: resolveAlias(pair[1], profile), ambiguous: false };
   return { instrument: null, ambiguous: false };
 }
 

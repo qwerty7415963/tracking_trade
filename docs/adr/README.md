@@ -25,7 +25,8 @@ Lưu trữ các quyết định kiến trúc quan trọng của dự án. Mỗi 
 | [0015](ADR-0015-anh-bao-cao-gen-bang-code.md) | Ảnh báo cáo gen bằng code, không chụp MT5 | Accepted |
 | [0016](ADR-0016-mt5-wine-version-pin.md) | MT5 trên Linux Docker + Wine, ghim version | Superseded by 0018 |
 | [0017](ADR-0017-deploy-actions-ssh.md) | Deploy qua Actions SSH, build trên VPS | Accepted |
-| [0018](ADR-0018-paper-trading-hyperliquid.md) | Paper trading trên giá Hyperliquid, bỏ MT5 | Accepted |
+| [0018](ADR-0018-paper-trading-hyperliquid.md) | Paper trading trên giá Hyperliquid, bỏ MT5 | Superseded by 0019 |
+| [0019](ADR-0019-binance-price-source.md) | Binance là nguồn giá duy nhất, bỏ Hyperliquid | Accepted |
 
 ## 3. Template chuẩn
 

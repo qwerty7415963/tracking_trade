@@ -32,7 +32,7 @@ Parser chuyển nội dung thô thành **normalized signal** với các trườn
 
 - **Không tự điền các trường còn thiếu.**
 - Mapping symbol phải rõ ràng, ví dụ: `GOLD → XAUUSD.a`.
-- **Không fuzzy-match symbol sàn** (chỉ map data-driven từ universe Hyperliquid).
+- **Không fuzzy-match symbol sàn** (chỉ map data-driven từ universe Binance).
 
 ### Chuẩn hoá text và coin (2026-10-16)
 

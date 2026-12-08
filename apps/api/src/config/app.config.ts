@@ -10,7 +10,12 @@ export interface AppConfig {
   tradingEnabled: boolean;
   databaseUrl: string;
   redisUrl: string;
-  hyperliquidApiUrl: string;
+  binanceFapiUrl: string;
+  binanceSpotUrl: string;
+  /** futures | spot | auto (auto = futures primary, spot per coin). */
+  binanceMarket: "futures" | "spot" | "auto";
+  binanceMetaTtlMs: number;
+  marketHttpTimeoutMs: number;
   defaultAccountId: string;
   reportDestinationChatId: string;
   marketPollMs: number;
@@ -61,6 +66,11 @@ function parseNumber(raw: string | undefined, fallback: number): number {
   return Number.isFinite(n) ? n : fallback;
 }
 
+function parseBinanceMarket(raw: string | undefined): "futures" | "spot" | "auto" {
+  const value = (raw ?? "").trim().toLowerCase();
+  return value === "futures" || value === "spot" ? value : "auto";
+}
+
 /** /pos market delays: clamp to a safe, human-scale window. */
 function parseDelayMs(raw: string | undefined, fallback: number): number {
   const n = parseNumber(raw, fallback);
@@ -80,7 +90,11 @@ export function loadAppConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     tradingEnabled: false,
     databaseUrl: env.DATABASE_URL ?? "postgresql://tracking:tracking@localhost:5434/tracking",
     redisUrl: env.REDIS_URL ?? "redis://localhost:6379",
-    hyperliquidApiUrl: env.HYPERLIQUID_API_URL ?? "https://api.hyperliquid.xyz",
+    binanceFapiUrl: env.BINANCE_FAPI_URL ?? "https://fapi.binance.com",
+    binanceSpotUrl: env.BINANCE_SPOT_URL ?? "https://api.binance.com",
+    binanceMarket: parseBinanceMarket(env.BINANCE_MARKET),
+    binanceMetaTtlMs: Math.max(60_000, parseNumber(env.BINANCE_META_TTL_MS, 3_600_000)),
+    marketHttpTimeoutMs: Math.max(500, parseNumber(env.MARKET_HTTP_TIMEOUT_MS, 3000)),
     defaultAccountId: env.VIRTUAL_DEFAULT_ACCOUNT_ID ?? "",
     reportDestinationChatId: env.REPORT_DESTINATION_CHAT_ID ?? "",
     marketPollMs: parseNumber(env.MARKET_POLL_MS, 5000),

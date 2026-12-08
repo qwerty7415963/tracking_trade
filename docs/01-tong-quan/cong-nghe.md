@@ -15,7 +15,7 @@
 | ApprovalFlowService | Duyệt = mở lệnh (2 mode AUTO/APPROVE) |
 | VirtualTradingService | Mở/đóng vị thế giấy, multi-TP split, TP/SL detector |
 | VirtualAccountsService | Quản trị tài khoản ảo (nạp/rút/reset/mode/leverage) |
-| MarketDataService | Giá Hyperliquid (meta/allMids, mapping data-driven) |
+| MarketDataService | Giá Binance futures (mark price) + spot (mid), mapping data-driven |
 | OperatorBotService | Lệnh operator + nút Approve/Reject trên Telegram |
 | RiskEngine | Kiểm tra giới hạn rủi ro (virtual, thích ứng từ bản MT5) |
 | ScreenshotWorker | Chỉ render card PNG (Chromium) theo yêu cầu từ queue `card-render` |
@@ -39,7 +39,7 @@
 | Queue | Redis + BullMQ |
 | Telegram collection | teleproto (MTProto client cho Node.js/TypeScript, USER_SESSION + StringSession) — xem ADR-0014 |
 | X connector | Playwright (browser automation, tách biệt pipeline chính) |
-| Market data | Hyperliquid public info API (`meta`/`allMids`, không cần key) |
+| Market data | Binance public API (futures `premiumIndex`, spot `bookTicker`, không cần key) — xem ADR-0019 |
 | Paper trading | Virtual account cross-margin (mặc định x10), engine PnL/margin/liquidation nội bộ |
 | Orchestration | Docker Compose |
 | CI/CD | GitHub Actions |

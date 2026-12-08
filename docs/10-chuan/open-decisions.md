@@ -11,7 +11,7 @@ Các quyết định sau **chưa được chốt** và phải được quyết �
 | 1 | Phương thức Telegram collection và sender | ĐÃ CHỐT (ADR-0013) | Collection = `USER_SESSION` (nguồn là channel bên thứ ba, BOT không khả thi); sender reporting ưu tiên `BOT` |
 | 2 | Quyền truy cập các Telegram channels | ĐÃ CHỐT một phần | Public: USER_SESSION join trực tiếp; private: cần invite link lưu trong `collection_config_json`. Cần số điện thoại + session cho collection |
 | 3 | Phương thức truy cập X được phép và phương án fallback | CHƯA CHỐT | Không dùng API trả phí; spike Playwright trước |
-| 4 | ~~Broker, MT5 environment và kết quả technical spike~~ | HỦY (pivot paper trading) | Bỏ hẳn MT5 — không còn broker, terminal, spike. Thay bằng nguồn giá Hyperliquid (quyết định 16) |
+| 4 | ~~Broker, MT5 environment và kết quả technical spike~~ | HỦY (pivot paper trading) | Bỏ hẳn MT5 — không còn broker, terminal, spike. Thay bằng nguồn giá Binance (quyết định 16) |
 | 5 | Symbol mapping và timezone | CHƯA CHỐT | Ví dụ: `GOLD → XAUUSD.a` |
 | 6 | Risk limits và yêu cầu SL | CHƯA CHỐT | Config theo tài khoản |
 | 7 | Policy cho từng loại update | CHƯA CHỐT | TP1, cancel setup, close all... |
@@ -23,7 +23,7 @@ Các quyết định sau **chưa được chốt** và phải được quyết �
 | 13 | Ảnh báo cáo gen bằng code thay vì chụp MT5 | ĐÃ CHỐT | FloatingPnLCardRenderer (HTML/CSS + Playwright, 1280×180); local volume; PNG bị xóa ngay sau khi publication `PUBLISHED`; API async BullMQ; bỏ hẳn chụp màn hình MT5 |
 | 14 | Nơi chứa backup offsite | ĐÃ CHỐT | Máy local operator, mô hình pull (scp repo restic mã hóa); restic password operator tự giữ; drill restore hàng tháng |
 | 15 | Mô hình deploy production | ĐÃ CHỐT | B: Actions SSH vào VPS, build tại chỗ khi merge `main` (gate CI trước, rollback tự động); GHCR dời lại sau |
-| 16 | Nguồn giá + phạm vi symbol | ĐÃ CHỐT | Hyperliquid `meta`/`allMids` public (không key); mapping data-driven từ universe (vàng → `PAXG` đã verify live); không match → review |
+| 16 | Nguồn giá + phạm vi symbol | ĐÃ CHỐT | Binance public API (futures mark price, spot mid; không key); mapping data-driven từ `exchangeInfo` (vàng → `PAXG` đã verify live); không match → review |
 | 17 | Virtual account | ĐÃ CHỐT | Cross margin, đòn bẩy mặc định x10 (1..50); MVP chỉ PnL + margin ratio + liquidation xấp xỉ (chưa fee/funding) |
 | 18 | Mode mở lệnh | ĐÃ CHỐT | Switch toàn cục `MANUAL` (mặc định, fail-safe) / `AUTO`, đổi runtime qua API + bot `/openmode` (audit); `AUTO` giữ logic cũ theo mode từng ví (`/mode`); `NEEDS_REVIEW` không bao giờ tự mở |
 | 19 | Multi-TP | ĐÃ CHỐT | TP1 đóng 50%, còn lại chia đều; TP duy nhất đóng 100%; SL đóng hết phần còn lại |

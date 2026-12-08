@@ -1,7 +1,7 @@
 # Kiến trúc tổng thể
 
 > Ánh xạ từ plan §1 (Mục tiêu) và §2 (Kiến trúc tổng thể).
-> Pivot: paper trading trên giá Hyperliquid — không còn MT5/execution thật.
+> Pivot: paper trading trên giá Binance — không còn MT5/execution thật.
 
 ## 1. Mục tiêu
 
@@ -10,7 +10,7 @@ Hệ thống Node.js/TypeScript có khả năng:
 - Theo dõi các nguồn tín hiệu **Telegram** và **X**.
 - Phân tích nội dung thành tín hiệu giao dịch có cấu trúc.
 - Mở **vị thế giấy** theo 2 mode: `AUTO` (tự mở khi đủ field) hoặc `APPROVE` (mặc định — approve = mở lệnh).
-- Theo dõi giá **Hyperliquid** realtime và tự phát hiện TP/SL hit.
+- Theo dõi giá **Binance** realtime và tự phát hiện TP/SL hit.
 - Tính lãi-lỗ, margin ratio, giá liquidation trên **tài khoản ảo cross-margin** (mặc định x10).
 - Sinh ảnh card và đăng **báo cáo lên Telegram** (reply đúng bài gốc).
 - Xác minh update từ nguồn, ghép với tín hiệu gốc.
@@ -69,7 +69,7 @@ Telegram Connector ---- X Connector
          Virtual Positions (giấy, cross-margin)
                   |
                   v
-     Hyperliquid Market Data (allMids/ws)
+      Binance Market Data (futures mark / spot mid)
          TP/SL detector (poll ~5s)
                   |
           +-------+--------+
@@ -89,13 +89,13 @@ Telegram Connector ---- X Connector
 6. **Approval**: mode `AUTO` tự mở khi đủ field; mode `APPROVE` chờ operator (`/approve` hoặc nút Approve) — approve đồng nghĩa mở lệnh. Update mơ hồ → review queue + noti operator.
 7. **Virtual Trading Service** tính size từ notional cố định theo ticker, chạy risk gate, chia multi-TP (TP1 50%, còn lại chia đều).
 8. **Virtual Positions** lưu vị thế giấy gắn signal gốc (traceability).
-9. **Hyperliquid Market Data** (`allMids`, mapping data-driven từ `meta`) + **TP/SL detector** poll giá, phát hiện hit.
+9. **Binance Market Data** (futures `premiumIndex`, spot `bookTicker`, mapping data-driven từ `exchangeInfo`) + **TP/SL detector** poll giá, phát hiện hit.
 10. **API** render card PNG (Chromium, consumer `card-render` trong process API), dựng caption, gửi báo cáo Telegram, reply đúng bài gốc và chạy market-watch TP/SL.
 
 ## 4. Nguyên tắc thiết kế chủ đạo
 
-- **Giá Hyperliquid là nguồn sự thật** cho mark price; thiếu quote thì bỏ qua, không đoán.
-- **Mapping symbol data-driven** từ universe `meta` (ví dụ vàng → `PAXG`); không match thì review.
+- **Giá Binance là nguồn sự thật** cho mark price; thiếu quote thì bỏ qua, không đoán.
+- **Mapping symbol data-driven** từ universe `exchangeInfo` (ví dụ vàng → `PAXG`); không match thì review.
 - **Approval gắn với đúng phiên bản tín hiệu**; version đổi → approval cũ mất hiệu lực.
 - **Mọi mutation phải qua risk checks**; idempotency theo signal+version (không mở trùng).
 - **Mọi event phải có audit trail** (+ ledger cho mọi biến động số dư).
